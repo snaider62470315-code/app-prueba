@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Templanza Digital - Habit Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="advanced-features.css">
+    <link rel="stylesheet" href="tracker-features.css">
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <!-- Onboarding Screen -->
+    <div id="onboarding-screen" class="onboarding-overlay">
+        <div class="onboarding-card">
+            <div class="onboarding-header">
+                <div class="logo-large">⚖️</div>
+                <h1>TEMPLANZA<br><span>digital</span></h1>
+            </div>
+
+            <div class="onboarding-content">
+                <h2>Bienvenido</h2>
+                <p class="onboarding-subtitle">Personaliza tu experiencia</p>
+
+                <div class="form-group">
+                    <label for="user-name-input">¿Cómo te llamas?</label>
+                    <input type="text" id="user-name-input" placeholder="Ingresa tu nombre" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label>Selecciona tu tema favorito</label>
+                    <div class="theme-selector">
+                        <button class="theme-option theme-dark active" data-theme="dark">
+                            <div class="theme-preview">
+                                <div class="preview-bar dark-preview"></div>
+                            </div>
+                            <span>Oscuro</span>
+                        </button>
+                        <button class="theme-option theme-light" data-theme="light">
+                            <div class="theme-preview">
+                                <div class="preview-bar light-preview"></div>
+                            </div>
+                            <span>Claro</span>
+                        </button>
+                        <button class="theme-option theme-pink" data-theme="pink">
+                            <div class="theme-preview">
+                                <div class="preview-bar pink-preview"></div>
+                            </div>
+                            <span>Rosado</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="start-app-btn" class="btn-start">Comenzar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <!-- Using SVG directly for better control if needed, or emoji -->
+                    <span class="logo-icon">⚖️</span>
+                </div>
+                <h1>TEMPLANZA<br><span>digital</span></h1>
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-item active" onclick="switchTab('dashboard')">
+                    <i data-lucide="layout-dashboard"></i> <span>Dashboard</span>
+                </li>
+                <li class="nav-item" onclick="switchTab('tracker')">
+                    <i data-lucide="check-square"></i> <span>Hábitos</span>
+                </li>
+                <li class="nav-item" onclick="switchTab('goals')">
+                    <i data-lucide="target"></i> <span>Metas</span>
+                </li>
+                <li class="nav-item" onclick="switchTab('finance')">
+                    <i data-lucide="dollar-sign"></i> <span>Finanzas</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content">
+            <!-- HEADER -->
+            <header class="top-bar">
+                <h2 id="page-title">Dashboard</h2>
+                <div class="top-bar-actions">
+                    <div class="date-display">
+                        <span id="current-date">Domingo, 9 Feb 2026</span>
+                    </div>
+                    <button class="settings-icon-btn" id="open-settings-btn" title="Configuración">
+                        <i data-lucide="settings"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW: DASHBOARD (Overview) -->
+            <div id="dashboard" class="view active">
+                <div class="welcome-banner">
+                    <div class="banner-text">
+                        <h3 id="user-greeting">Bienvenido de nuevo</h3>
+                        <p class="user-name-display" id="user-name-display"></p>
+                        <p class="subtitle">"No se trata de ser el mejor, sino de ser mejor que ayer."</p>
+                    </div>
+                    <div class="banner-stat">
+                        <span class="stat-value" id="kpi-annual-progress">0%</span>
+                        <span class="stat-label">Progreso Mensual</span>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Mejor Racha</div>
+                        <div class="kpi-value"><span id="kpi-streak">0</span> <span class="unit">días</span></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Hábitos Completados</div>
+                        <div class="kpi-value" id="kpi-completed">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Eficacia</div>
+                        <div class="kpi-value" id="kpi-efficiency">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: TRACKER (The Grid) -->
+            <div id="tracker" class="view" style="display: none;">
+                <div class="tracker-controls">
+                    <button id="prev-month" class="icon-btn"><i data-lucide="chevron-left"></i></button>
+                    <h2 id="tracker-month-display">Enero 2026</h2>
+                    <button id="next-month" class="icon-btn"><i data-lucide="chevron-right"></i></button>
+                </div>
+
+                <!-- Daily Progress Bars (Green) -->
+                <div class="daily-progress-container">
+                    <div class="chart-label-col">Diario %</div>
+                    <div class="daily-charts-row" id="daily-charts-row">
+                        <!-- Bars injected here -->
+                    </div>
+                </div>
+
+                <div class="tracker-container">
+                    <table id="habit-table">
+                        <thead>
+                            <tr id="table-header-row">
+                                <th class="habit-col-header">Hábito</th>
+                                <!-- Days injected here -->
+                            </tr>
+                        </thead>
+                        <tbody id="habit-table-body">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                    <button class="btn-add-habit-large" onclick="promptAddHabit()">
+                        <i data-lucide="plus"></i> Añadir Nuevo Hábito
+                    </button>
+                </div>
+
+                <!-- Analytics Section -->
+                <div class="tracker-footer-grid">
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <h4>Progreso Semanal</h4>
+                            <div class="chart-wrapper">
+                                <div class="pie-chart" id="weekly-pie" style="--p:0;--c:#4CAF50;"></div>
+                                <span id="weekly-text" class="chart-text">0%</span>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h4>Progreso Mensual</h4>
+                            <div class="chart-wrapper">
+                                <div class="pie-chart" id="monthly-pie" style="--p:0;--c:#FFD700;"></div>
+                                <span id="monthly-text" class="chart-text">0%</span>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h4>Mejor Racha</h4>
+                            <div class="streak-display">
+                                <i data-lucide="flame" class="streak-icon"></i>
+                                <span id="streak-count">0</span>
+                            </div>
+                            <span class="chart-subtext">Días seguidos</span>
+                        </div>
+                    </div>
+
+                    <div class="notes-section">
+                        <h3>Notas / Reflexiones</h3>
+                        <textarea id="notes-area"
+                            placeholder="Escribe aquí tus pensamientos, excusas o motivaciones..."></textarea>
+                    </div>
+
+                    <!-- Event Calendar Section -->
+                    <div class="calendar-section">
+                        <div class="calendar-header">
+                            <h3>📅 Calendario de Eventos</h3>
+                            <div class="calendar-controls">
+                                <button class="btn-calendar-nav" onclick="prevCalendarMonth()"
+                                    aria-label="Mes anterior">‹</button>
+                                <span id="calendar-month-display" role="status" aria-live="polite">Febrero 2026</span>
+                                <button class="btn-calendar-nav" onclick="nextCalendarMonth()"
+                                    aria-label="Mes siguiente">›</button>
+                                <button class="btn-today" onclick="goToToday()" aria-label="Ir a hoy">Hoy</button>
+                                <button class="btn-add-event" onclick="openEventModal()"
+                                    aria-label="Agregar nuevo evento">+ Evento</button>
+                            </div>
+                        </div>
+
+                        <div class="calendar-grid" id="calendar-grid">
+                            <!-- Calendar days injected via JS -->
+                        </div>
+
+                        <div class="upcoming-events">
+                            <h4>Próximos Eventos</h4>
+                            <div id="upcoming-events-list">
+                                <!-- Events list injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Modal -->
+                <div id="event-modal" class="modal" style="display: none;">
+                    <div class="modal-content event-modal-content">
+                        <div class="modal-header">
+                            <h3 id="event-modal-title">Nuevo Evento</h3>
+                            <button class="modal-close" onclick="closeEventModal()" aria-label="Cerrar modal">×</button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="event-id">
+
+                            <div class="form-group">
+                                <label>Título del Evento</label>
+                                <input type="text" id="event-title" placeholder="Ej: Reunión con cliente">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Fecha</label>
+                                    <input type="date" id="event-date">
+                                </div>
+                                <div class="form-group">
+                                    <label>Hora (12h)</label>
+                                    <div class="time-input-group">
+                                        <input type="time" id="event-time" class="time-input-12h">
+                                        <span class="time-format-hint">AM/PM</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Categoría</label>
+                                <select id="event-category">
+                                    <option value="meeting">🔵 Reunión</option>
+                                    <option value="birthday">🎂 Cumpleaños</option>
+                                    <option value="important">🔴 Importante</option>
+                                    <option value="reminder">🟡 Recordatorio</option>
+                                    <option value="custom">🟣 Personalizado</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Color</label>
+                                <div class="color-palette">
+                                    <div class="color-swatches" id="color-swatches">
+                                        <!-- Colors injected via JS -->
+                                    </div>
+                                    <div class="color-picker-custom">
+                                        <input type="color" id="event-color" value="#3b82f6">
+                                        <label for="event-color" class="custom-color-label">Personalizado</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Recordatorio</label>
+                                <select id="event-reminder">
+                                    <option value="0">Sin recordatorio</option>
+                                    <option value="5">5 minutos antes</option>
+                                    <option value="15">15 minutos antes</option>
+                                    <option value="30" selected>30 minutos antes</option>
+                                    <option value="60">1 hora antes</option>
+                                    <option value="1440">1 día antes</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Descripción (opcional)</label>
+                                <textarea id="event-description" rows="3"
+                                    placeholder="Detalles adicionales..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-secondary" onclick="closeEventModal()">Cancelar</button>
+                            <button class="btn-danger" id="delete-event-btn"
+                                onclick="deleteEvent(document.getElementById('event-id').value)"
+                                style="display: none; background: #ef4444; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Eliminar</button>
+                            <button class="btn-primary" onclick="saveEvent()">Guardar Evento</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: GOALS (Detailed) -->
+            <div id="goals" class="view" style="display: none;">
+                <div class="goals-layout-full">
+                    <!-- Strategy Matrix (Full Width) -->
+                    <div class="strategy-matrix-section">
+                        <div class="matrix-header">
+                            <h3>Matriz de Estrategia</h3>
+                            <button class="btn-add-area" onclick="promptAddArea()">+ Nueva Area</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="matrix-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 15%;">Área</th>
+                                        <th style="width: 25%;">Objetivos</th>
+                                        <th style="width: 20%;">Hábitos Diarios</th>
+                                        <th style="width: 20%;">Hábitos Semanales</th>
+                                        <th style="width: 20%;">Hábitos Mensuales</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="matrix-body">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-actions" style="margin-top: 20px;">
+                    <button class="btn-secondary" onclick="resetData()">Resetear Todo</button>
+                </div>
+            </div>
+
+            <!-- VIEW: GOALS -->
+            <div id="goals" class="view" style="display: none;">
+                <h2 class="section-title">Metas y Objetivos</h2>
+                <div class="finance-card" style="border-top: 4px solid #4CAF50;">
+                    <div class="finance-header"
+                        style="background-color: rgba(76, 175, 80, 0.1); color: #4CAF50; justify-content: space-between;">
+                        <span>TABLERO DE METAS</span>
+                        <button class="btn-add-row" onclick="addGoalRow()" style="background: #4CAF50; color: #fff;">+
+                            Agregar Meta</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="finance-table" id="table-goals" style="min-width: 1000px;">
+                            <thead>
+                                <tr>
+                                    <th>Meta Principal</th>
+                                    <th>Pasos a Seguir</th>
+                                    <th>Fecha Límite</th>
+                                    <th>Motivación / Por qué</th>
+                                    <th>Obstáculos</th>
+                                    <th>Recursos</th>
+                                    <th>Hito</th>
+                                    <th style="width: 30px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="body-goals">
+                                <!-- JS Injected -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: FINANCE (Annual Dashboard) -->
+            <div id="finance" class="view" style="display: none;">
+
+                <div class="finance-nav">
+                    <button class="finance-tab active" onclick="switchFinanceTab('annual')">ANUAL 2026</button>
+                    <div class="month-tabs-scroll">
+                        <button class="finance-tab" onclick="switchFinanceTab('0')">ENE</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('1')">FEB</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('2')">MAR</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('3')">ABR</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('4')">MAY</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('5')">JUN</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('6')">JUL</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('7')">AGO</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('8')">SEP</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('9')">OCT</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('10')">NOV</button>
+                        <button class="finance-tab" onclick="switchFinanceTab('11')">DIC</button>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW: ANNUAL -->
+                <div id="finance-annual" class="finance-subview">
+                    <h3 class="section-title">Dashboard Anual</h3>
+                    <div class="finance-grid">
+                        <!-- 1. Ingresos (Green) -->
+                        <div class="finance-card card-income">
+                            <div class="finance-header header-income"
+                                style="background-color: #d1e7dd; color: #0f5132;">
+                                INGRESOS</div>
+                            <div class="table-responsive">
+                                <table class="finance-table" id="table-income">
+                                    <thead>
+                                        <tr>
+                                            <th>Mes</th>
+                                            <th>Presupuesto</th>
+                                            <th>Actual</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="body-income"></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td>TOTAL</td>
+                                            <td id="total-budget-income">S/ 0.00</td>
+                                            <td id="total-actual-income">S/ 0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 2. Facturas (Red/Pink) -->
+                        <div class="finance-card card-bills">
+                            <div class="finance-header header-bills">FACTURAS</div>
+                            <div class="table-responsive">
+                                <table class="finance-table" id="table-bills">
+                                    <thead>
+                                        <tr>
+                                            <th>Mes</th>
+                                            <th>Presupuesto</th>
+                                            <th>Actual</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="body-bills"></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td>TOTAL</td>
+                                            <td id="total-budget-bills">S/ 0.00</td>
+                                            <td id="total-actual-bills">S/ 0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 3. Gastos (Purple) -->
+                        <div class="finance-card card-expenses">
+                            <div class="finance-header header-expenses">GASTOS</div>
+                            <div class="table-responsive">
+                                <table class="finance-table" id="table-expenses">
+                                    <thead>
+                                        <tr>
+                                            <th>Mes</th>
+                                            <th>Presupuesto</th>
+                                            <th>Actual</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="body-expenses"></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td>TOTAL</td>
+                                            <td id="total-budget-expenses">S/ 0.00</td>
+                                            <td id="total-actual-expenses">S/ 0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 4. Ahorros (Orange) -->
+                        <div class="finance-card card-savings">
+                            <div class="finance-header header-savings">AHORROS</div>
+                            <div class="table-responsive">
+                                <table class="finance-table" id="table-savings">
+                                    <thead>
+                                        <tr>
+                                            <th>Mes</th>
+                                            <th>Presupuesto</th>
+                                            <th>Actual</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="body-savings"></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td>TOTAL</td>
+                                            <td id="total-budget-savings">S/ 0.00</td>
+                                            <td id="total-actual-savings">S/ 0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 5. Deuda (Pink/DarkRed) -->
+                        <div class="finance-card card-debt">
+                            <div class="finance-header header-debt" style="background-color: #f8d7da; color: #842029;">
+                                DEUDA</div>
+                            <div class="table-responsive">
+                                <table class="finance-table" id="table-debt">
+                                    <thead>
+                                        <tr>
+                                            <th>Mes</th>
+                                            <th>Presupuesto</th>
+                                            <th>Actual</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="body-debt"></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td>TOTAL</td>
+                                            <td id="total-budget-debt">S/ 0.00</td>
+                                            <td id="total-actual-debt">S/ 0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- End finance-grid -->
+            </div> <!-- End finance-annual -->
+
+            <!-- SUB-VIEW: MONTHLY -->
+            <div id="finance-monthly" class="finance-subview" style="display: none;">
+
+                <!-- TOP SECTION: HEADER + CHARTS -->
+                <div class="monthly-dashboard-top">
+
+                    <!-- 1. VISTA GENERAL (Left Summary) -->
+                    <div class="dashboard-panel panel-summary">
+                        <div class="panel-header">VISTA GENERAL</div>
+                        <h3 id="monthly-title-display">Enero</h3>
+
+                        <div class="mini-stats-grid">
+                            <div class="mini-stat">
+                                <span class="label">Ingreso Total</span>
+                                <span class="val success" id="month-total-income">S/ 0.00</span>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="label">Total Gastado</span>
+                                <span class="val danger" id="month-total-spent">S/ 0.00</span>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="label">Ahorrado</span>
+                                <span class="val warning" id="month-total-saved">S/ 0.00</span>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="label">Restante</span>
+                                <span class="val neutral" id="month-total-balance">S/ 0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="budget-rule-summary">
+                            <h4>Presupuesto 50/30/20</h4>
+                            <div class="rule-row"><span class="lbl">Necesidades (50%)</span> <span class="val"
+                                    id="rule-50-val">S/ 0.00</span></div>
+                            <div class="rule-row"><span class="lbl">Deseos (30%)</span> <span class="val"
+                                    id="rule-30-val">S/ 0.00</span></div>
+                            <div class="rule-row"><span class="lbl">Ahorros (20%)</span> <span class="val"
+                                    id="rule-20-val">S/ 0.00</span></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. GRAPH: 50/30/20 (Center) -->
+                    <div class="dashboard-panel panel-chart-donut">
+                        <div class="panel-header">DISTRIBUCIÓN REAL</div>
+                        <div class="chart-container">
+                            <!-- CSS Conic Gradient Donut -->
+                            <div class="donut-chart-big" id="chart-distribution" style="--p1:0; --p2:0; --p3:0;">
+                                <div class="donut-center-text">
+                                    <span class="label">Total</span>
+                                    <span class="value" id="chart-total-center">S/ 0</span>
+                                </div>
+                            </div>
+                            <div class="donut-legend">
+                                <span class="legend-item leg-neces"><i class="dot"></i>Nec. <span
+                                        id="leg-val-neces">0</span></span>
+                                <span class="legend-item leg-deseos"><i class="dot"></i>Des. <span
+                                        id="leg-val-deseos">0</span></span>
+                                <span class="legend-item leg-ahorro"><i class="dot"></i>Aho. <span
+                                        id="leg-val-ahorro">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. GRAPH: Ingresos vs Gastos (Right) -->
+                    <div class="dashboard-panel panel-chart-bar">
+                        <div class="panel-header">INGRESOS VS GASTOS</div>
+                        <div class="bar-chart-container">
+                            <div class="bar-group">
+                                <div class="v-bar-shell">
+                                    <div class="v-bar bg-green" id="bar-income-height" style="height: 0%;"></div>
+                                </div>
+                                <span>Ingresos</span>
+                                <span class="bar-val-text" id="bar-val-income">0</span>
+                            </div>
+                            <div class="bar-group">
+                                <div class="v-bar-shell">
+                                    <div class="v-bar bg-red" id="bar-spent-height" style="height: 0%;"></div>
+                                </div>
+                                <span>Gastos</span>
+                                <span class="bar-val-text" id="bar-val-spent">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTTOM SECTION: DATA TABLES -->
+                <div class="monthly-content-grid">
+
+                    <!-- Left Column: Income & Bills -->
+                    <div class="monthly-col">
+                        <!-- INGRESOS -->
+                        <div class="finance-module">
+                            <div class="module-header bg-green">INGRESOS</div>
+                            <table class="detail-table" id="month-table-income">
+                                <thead>
+                                    <tr>
+                                        <th>Fuente</th>
+                                        <th>Presupuesto</th>
+                                        <th>Actual</th>
+                                        <th style="width:20px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="month-body-income"></tbody>
+                                <tfoot style="border-top: 1px solid #444;">
+                                    <tr class="table-total-row">
+                                        <td style="text-align:right; font-weight:bold;">TOTAL:</td>
+                                        <td id="table-sum-budget-income">S/ 0.00</td>
+                                        <td id="table-sum-actual-income">S/ 0.00</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4"><button class="btn-add-row" onclick="addMonthlyRow('income')">+
+                                                Añadir Ingreso</button></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- FACTURAS (Gastos Fijos / Necesidades) -->
+                        <div class="finance-module">
+                            <div class="module-header bg-red">FACTURAS (Gastos Fijos)</div>
+                            <table class="detail-table" id="month-table-bills">
+                                <thead>
+                                    <tr>
+                                        <th style="width:20px;"></th> <!-- Check -->
+                                        <th>Concepto</th>
+                                        <th>Presupuesto</th>
+                                        <th>Actual</th>
+                                        <th>Tipo</th>
+                                        <th>Fecha</th>
+                                        <th style="width:20px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="month-body-bills"></tbody>
+                                <tfoot style="border-top: 1px solid #444;">
+                                    <tr class="table-total-row">
+                                        <td colspan="2" style="text-align:right; font-weight:bold;">TOTAL:</td>
+                                        <td id="table-sum-budget-bills">S/ 0.00</td>
+                                        <td id="table-sum-actual-bills">S/ 0.00</td>
+                                        <td colspan="3"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7"><button class="btn-add-row" onclick="addMonthlyRow('bills')">+
+                                                Añadir Factura</button></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- PAGO DE DEUDA (New) -->
+                        <div class="finance-module">
+                            <div class="module-header bg-red" style="background-color: #d63384;">PAGO DE DEUDA</div>
+                            <table class="detail-table" id="month-table-debt">
+                                <thead>
+                                    <tr>
+                                        <th style="width:20px;"></th> <!-- Check -->
+                                        <th>Concepto</th>
+                                        <th>Presupuesto</th>
+                                        <th>Actual</th>
+                                        <th>Tipo</th>
+                                        <th>Fecha</th>
+                                        <th style="width:20px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="month-body-debt"></tbody>
+                                <tfoot style="border-top: 1px solid #444;">
+                                    <tr class="table-total-row">
+                                        <td colspan="2" style="text-align:right; font-weight:bold;">TOTAL:</td>
+                                        <td id="table-sum-budget-debt">S/ 0.00</td>
+                                        <td id="table-sum-actual-debt">S/ 0.00</td>
+                                        <td colspan="3"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7"><button class="btn-add-row" onclick="addMonthlyRow('debt')">+
+                                                Añadir Deuda</button></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Expenses & Savings -->
+                    <div class="monthly-col">
+                        <!-- GASTOS VARIABLES (Deseos) -->
+                        <div class="finance-module">
+                            <div class="module-header bg-purple">GASTOS VARIABLES</div>
+                            <table class="detail-table" id="month-table-expenses">
+                                <thead>
+                                    <tr>
+                                        <th style="width:20px;"></th>
+                                        <th>Concepto</th>
+                                        <th>Presupuesto</th>
+                                        <th>Actual</th>
+                                        <th>Tipo</th>
+                                        <th style="width:20px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="month-body-expenses"></tbody>
+                                <tfoot style="border-top: 1px solid #444;">
+                                    <tr class="table-total-row">
+                                        <td colspan="2" style="text-align:right; font-weight:bold;">TOTAL:</td>
+                                        <td id="table-sum-budget-expenses">S/ 0.00</td>
+                                        <td id="table-sum-actual-expenses">S/ 0.00</td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="6"><button class="btn-add-row"
+                                                onclick="addMonthlyRow('expenses')">+ Añadir Gasto</button></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- AHORROS -->
+                        <div class="finance-module">
+                            <div class="module-header bg-orange">AHORROS & INVERSIONES</div>
+                            <table class="detail-table" id="month-table-savings">
+                                <thead>
+                                    <tr>
+                                        <th>Concepto</th>
+                                        <th>Presupuesto</th>
+                                        <th>Actual</th>
+                                        <th>Tipo</th>
+                                        <th style="width:20px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="month-body-savings"></tbody>
+                                <tfoot style="border-top: 1px solid #444;">
+                                    <tr class="table-total-row">
+                                        <td style="text-align:right; font-weight:bold;">TOTAL:</td>
+                                        <td id="table-sum-budget-savings">S/ 0.00</td>
+                                        <td id="table-sum-actual-savings">S/ 0.00</td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5"><button class="btn-add-row" onclick="addMonthlyRow('savings')">+
+                                                Añadir Ahorro</button></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End finance-monthly -->
+
+    </div> <!-- End finance view -->
+    </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal" style="display: none;">
+        <div class="modal-content settings-modal-content">
+            <div class="modal-header">
+                <h3>⚙️ Configuración Personal</h3>
+                <button class="modal-close" onclick="closeSettingsModal()" aria-label="Cerrar">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label for="settings-name">Tu Nombre</label>
+                    <input type="text" id="settings-name" placeholder="Ingresa tu nombre">
+                </div>
+
+                <div class="setting-group">
+                    <label>Tema de la Aplicación</label>
+                    <div class="theme-selector-compact">
+                        <button class="theme-btn theme-btn-dark" data-theme="dark" title="Tema Oscuro">
+                            <span class="theme-icon">🌙</span>
+                            <span>Oscuro</span>
+                        </button>
+                        <button class="theme-btn theme-btn-light" data-theme="light" title="Tema Claro">
+                            <span class="theme-icon">☀️</span>
+                            <span>Claro</span>
+                        </button>
+                        <button class="theme-btn theme-btn-pink" data-theme="pink" title="Tema Rosado">
+                            <span class="theme-icon">💗</span>
+                            <span>Rosado</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeSettingsModal()">Cancelar</button>
+                <button id="save-settings-btn" class="btn-save-settings">
+                    <i data-lucide="save"></i>
+                    Guardar Cambios
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Custom Dialog Modal (replaces native prompt/confirm/alert) -->
+    <div id="custom-dialog" class="custom-dialog-overlay" style="display: none;">
+        <div class="custom-dialog-card">
+            <div class="custom-dialog-header">
+                <h3 id="custom-dialog-title">Título</h3>
+            </div>
+            <div class="custom-dialog-body">
+                <p id="custom-dialog-message" class="custom-dialog-message"></p>
+                <input type="text" id="custom-dialog-input" class="custom-dialog-input" placeholder=""
+                    autocomplete="off" style="display: none;">
+            </div>
+            <div class="custom-dialog-footer">
+                <button id="custom-dialog-cancel" class="custom-dialog-btn btn-cancel">Cancelar</button>
+                <button id="custom-dialog-ok" class="custom-dialog-btn btn-ok">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+        <button class="mobile-nav-item active" onclick="switchTab('dashboard')" data-tab="dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Inicio</span>
+        </button>
+        <button class="mobile-nav-item" onclick="switchTab('tracker')" data-tab="tracker">
+            <i data-lucide="check-square"></i>
+            <span>Hábitos</span>
+        </button>
+        <button class="mobile-nav-item" onclick="switchTab('goals')" data-tab="goals">
+            <i data-lucide="target"></i>
+            <span>Metas</span>
+        </button>
+        <button class="mobile-nav-item" onclick="switchTab('finance')" data-tab="finance">
+            <i data-lucide="dollar-sign"></i>
+            <span>Finanzas</span>
+        </button>
+    </nav>
+
+    <script src="advanced-features.js"></script>
+    <script src="integration.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
